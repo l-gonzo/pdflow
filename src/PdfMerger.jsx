@@ -3,6 +3,7 @@ import { PDFDocument } from "pdf-lib";
 import { useDropzone } from "react-dropzone";
 import { saveAs } from "file-saver";
 import { DragDropContext, Droppable, Draggable } from "@hello-pangea/dnd";
+import { FaMoon, FaSun, FaFilePdf, FaUpload, FaTrash, FaDownload, FaBookOpen } from "react-icons/fa";
 
 export default function PDFMerger() {
     const [files, setFiles] = useState([]);
@@ -126,73 +127,71 @@ export default function PDFMerger() {
     }, [isSorting]);
 
     // Evita que el navegador abra archivos arrastrados fuera del dropzone
-useEffect(() => {
-    const handleDragOver = (e) => {
-        e.preventDefault();
-        e.stopPropagation();
-    };
-
-    const handleDrop = (e) => {
-        // Si el drop no fue dentro del área del dropzone, bloquea el comportamiento nativo
-        const dropzone = document.querySelector(".dropzone");
-        if (!dropzone || !dropzone.contains(e.target)) {
+    useEffect(() => {
+        const handleDragOver = (e) => {
             e.preventDefault();
             e.stopPropagation();
-        }
-    };
+        };
 
-    window.addEventListener("dragover", handleDragOver);
-    window.addEventListener("drop", handleDrop);
+        const handleDrop = (e) => {
+            // Si el drop no fue dentro del área del dropzone, bloquea el comportamiento nativo
+            const dropzone = document.querySelector(".dropzone");
+            if (!dropzone || !dropzone.contains(e.target)) {
+                e.preventDefault();
+                e.stopPropagation();
+            }
+        };
 
-    return () => {
-        window.removeEventListener("dragover", handleDragOver);
-        window.removeEventListener("drop", handleDrop);
-    };
-}, []);
+        window.addEventListener("dragover", handleDragOver);
+        window.addEventListener("drop", handleDrop);
+
+        return () => {
+            window.removeEventListener("dragover", handleDragOver);
+            window.removeEventListener("drop", handleDrop);
+        };
+    }, []);
 
 
     return (
         <div className="app-fullscreen">
-            <div className="theme-toggle">
-                <input
-                    type="checkbox"
-                    id="themeSwitch"
-                    checked={theme === "dark"}
-                    onChange={toggleTheme}
-                />
-                <label htmlFor="themeSwitch" className="switch"></label>
+            <div className="theme-toggle" onClick={toggleTheme}>
+                {theme === "dark" ? <FaMoon size={20} /> : <FaSun size={20} />}
             </div>
 
             <div className="left-panel">
                 <header className="text-center mb-6">
-                    <h1 className="title">PDF Merger ✨</h1>
-                    <p className="subtitle">Une tus PDFs localmente 🔒</p>
+                    <h1 className="title flex items-center justify-center gap-2">
+                        <FaFilePdf /> PDF Merger
+                    </h1>
+                    
                 </header>
 
                 <section {...getRootProps()} className={`dropzone ${isDragActive ? "active" : ""}`}>
                     <input {...getInputProps()} />
-                    <p className="drop-text">
-                        {isDragActive ? "¡Suelta tus archivos aquí! 🚀" : "Arrastra o haz clic para agregar 📂"}
+                    <p className="drop-text flex items-center justify-center gap-2">
+                        {isDragActive ? (
+                            <>
+                                <FaUpload /> Suelta tus archivos aquí
+                            </>
+                        ) : (
+                            <>
+                                <FaUpload /> Arrastra o haz clic para agregar
+                            </>
+                        )}
                     </p>
 
                     <div
                         className="file-list"
-                        onDragOver={(e) => {
-                            // No bloqueamos el drag externo, solo evitamos que burbujee innecesariamente
-                            e.stopPropagation();
-                        }}
-                        onDrop={(e) => {
-                            // Permite que los archivos externos caigan en cualquier parte del dropzone
-                            e.stopPropagation();
-                        }}
+                        onDragOver={(e) => e.stopPropagation()}
+                        onDrop={(e) => e.stopPropagation()}
                     >
                         {files.length === 0 ? (
                             <div className="empty">No hay archivos añadidos...</div>
                         ) : (
-                            <DragDropContext onDragEnd={handleDragEnd} onDragStart={handleDragStart} style={{height: '100%'}}>
-                                <Droppable droppableId="pdfList" style={{height: '100%'}}>
+                            <DragDropContext onDragEnd={handleDragEnd} onDragStart={handleDragStart}>
+                                <Droppable droppableId="pdfList">
                                     {(provided) => (
-                                        <ul {...provided.droppableProps} ref={provided.innerRef} style={{height: '100%'}}>
+                                        <ul {...provided.droppableProps} ref={provided.innerRef}>
                                             {files.map((f, i) => (
                                                 <Draggable key={f.id} draggableId={f.id} index={i}>
                                                     {(prov, snapshot) => (
@@ -201,24 +200,24 @@ useEffect(() => {
                                                             {...prov.draggableProps}
                                                             {...prov.dragHandleProps}
                                                             className={`file-item ${snapshot.isDragging ? "dragging" : ""}`}
-                                                            // 👇 evita abrir file picker al hacer clic o drag dentro del item
                                                             onClick={(e) => e.stopPropagation()}
                                                             onDragStart={(e) => e.stopPropagation()}
-                                                            onDragOver={(e) => e.stopPropagation()}
-                                                            onDrop={(e) => e.stopPropagation()}
                                                         >
-                                                            <div className="filename">
-                                                                <span>{f.name}</span>
+                                                            <div className="filename flex items-center justify-between w-full">
+                                                                <span className="flex items-center gap-2">
+                                                                    <FaFilePdf color="#d32f2f" /> {f.name}
+                                                                </span>
                                                                 <small>{(f.size / 1024).toFixed(1)} KB</small>
                                                             </div>
                                                             <button
                                                                 onClick={(e) => {
-                                                                    e.stopPropagation(); // también evita abrir file picker
+                                                                    e.stopPropagation();
                                                                     remove(i);
                                                                 }}
                                                                 className="remove-btn"
+                                                                title="Eliminar"
                                                             >
-                                                                ✕
+                                                                <FaTrash />
                                                             </button>
                                                         </li>
                                                     )}
@@ -233,8 +232,7 @@ useEffect(() => {
                     </div>
                 </section>
 
-
-                <label>File name:</label>
+                <label>Nombre del archivo:</label>
                 <input
                     type="text"
                     value={fileName}
@@ -244,17 +242,27 @@ useEffect(() => {
                 />
 
                 <button onClick={mergePDFs} disabled={loading} className={`merge-btn ${loading ? "loading" : ""}`}>
-                    {loading ? "Procesando..." : "Descargar PDF unido 💫"}
+                    {loading ? (
+                        <>
+                            <FaUpload className="animate-spin" /> Procesando...
+                        </>
+                    ) : (
+                        <>
+                            <FaDownload /> Descargar PDF unido
+                        </>
+                    )}
                 </button>
-            </div >
+            </div>
 
             <div className="right-panel">
                 {previewUrl ? (
                     <iframe src={previewUrl} title="PDF Preview" className="pdf-viewer" />
                 ) : (
-                    <p className="subtitle">Vista previa aparecerá aquí 📖</p>
+                    <p className="subtitle flex items-center justify-center gap-2">
+                        <FaBookOpen /> Vista previa aparecerá aquí
+                    </p>
                 )}
             </div>
-        </div >
+        </div>
     );
 }
