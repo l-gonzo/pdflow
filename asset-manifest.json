@@ -1,0 +1,13 @@
+{
+  "files": {
+    "main.css": "/pdflow/static/css/main.2f9ac05a.css",
+    "main.js": "/pdflow/static/js/main.2eb14adf.js",
+    "index.html": "/pdflow/index.html",
+    "main.2f9ac05a.css.map": "/pdflow/static/css/main.2f9ac05a.css.map",
+    "main.2eb14adf.js.map": "/pdflow/static/js/main.2eb14adf.js.map"
+  },
+  "entrypoints": [
+    "static/css/main.2f9ac05a.css",
+    "static/js/main.2eb14adf.js"
+  ]
+}
